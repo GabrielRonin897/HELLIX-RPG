@@ -5,26 +5,23 @@ echo "================================"
 echo "       ATUALIZAR RPG"
 echo "================================"
 
-# Verifica se existem alterações
+# Verifica alteracoes
 if [ -z "$(git status --porcelain)" ]; then
     echo "Nenhuma alteracao encontrada."
     read -p "Pressione ENTER para sair..."
     exit 0
 fi
 
-# Solicita uma descrição
+# Mostra o que mudou
 echo ""
-read -p "Descricao da atualizacao: " mensagem
+echo "Arquivos modificados:"
+git status --short
 
-if [ -z "$mensagem" ]; then
-    mensagem="Atualizacao do projeto"
-fi
-
-# Adiciona arquivos
+# Adiciona tudo
 git add .
 
-# Registra alteracoes
-git commit -m "$mensagem"
+# Cria atualizacao automatica
+git commit -m "Atualizacao automatica: $(date '+%d/%m/%Y %H:%M')"
 
 # Envia para GitHub
 git push
