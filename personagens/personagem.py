@@ -1,5 +1,5 @@
 class Combatente:
-    def __init__(self,name):
+    def __init__(self,nome):
       
         # Identificação
         self.nome = nome
