@@ -1,8 +1,8 @@
-class Combatente:
-    def __init__(self,nome):
+class combatant:
+    def __init__(self,name,hp):
       
         # Identificação
-        self.nome = nome
+        self.name = name
 
         # Progressão
         self.lv = 1
@@ -10,8 +10,8 @@ class Combatente:
         self.exp_next = 100
 
         # Status vitais
-        self.hp = 100
-        self.hp_max = 100
+        self.hp = hp
+        self.hp_max = hp
 
         self.mp = 50
         self.mp_max = 50
@@ -31,4 +31,15 @@ class Combatente:
         # Combate
         self.agilidade = 10 #tempo de recaga ate sua vez e  chancede esquiva
 
-    
+    def take_damage(self, damage):
+        self.hp= max(0,self.hp-damage) 
+        # Aqui vamos diminuir a vida
+
+
+    def heal(self, amount):
+        # Aqui vamos recuperar a vida
+        self.hp = min(self.hp_max , self.hp+ amount)
+
+    def is_alive(self, ):
+        # Aqui vamos recuperar a vida
+        return self.hp > 0
