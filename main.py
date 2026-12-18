@@ -1,7 +1,14 @@
 
-from personagens.personagem  import combatant,taker_damage
-arthur = combatant("Arthur",10)
+from personagens.personagem  import Combatant
+arthur = Combatant("Arthur",10)
+
+arthur.take_damage(30)
 
 print(arthur.name)
-print(arthur.hp) 
-ta
+print(arthur.hp)
+
+arthur.heal(10)
+
+print(arthur.hp)
+
+print(arthur.is_alive())

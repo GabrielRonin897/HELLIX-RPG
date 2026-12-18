@@ -1,4 +1,6 @@
-class combatant:
+import time
+
+class Combatant:
     def __init__(self,name,hp):
       
         # Identificação
@@ -40,6 +42,14 @@ class combatant:
         # Aqui vamos recuperar a vida
         self.hp = min(self.hp_max , self.hp+ amount)
 
-    def is_alive(self, ):
-        # Aqui vamos recuperar a vida
+    def is_alive(self):
         return self.hp > 0
+    
+    def take_mp(self,cost_mp):
+        self.mp= max(0,self.mp-cost_mp)
+    def take_vigor(self,cost_vg):
+        self.vg= max(0,self.vg-cost_vg)
+
+    def turn_free(self,action):
+        while action !=1:
+            time.sleep(self.agilidade)
