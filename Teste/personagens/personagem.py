@@ -3,6 +3,7 @@ from personagens.atributos import ATRIBUTOS
 from habilidades.habilidade import CLASSES
 from habilidades.livros import LIVROS
 from inventario.item import ITENS, SLOTS
+from sistemas.iniciativa import duracao
 
 class Personagem:
     def __init__(self, nome, classe, rng=None):
@@ -13,7 +14,7 @@ class Personagem:
                       atributos={a: 10 for a in ATRIBUTOS},
                       hp=0, mp=0, vg=0, inventario=["Lâmina leve", "Elmo", "Talismã lúcido", "Sucata", "Sucata"],
                       equipamento={s: None for s in SLOTS}, livros={}, desbloqueios=[],
-                      postura=None, vitorias=0, buffs={}, aliado=None)
+                      postura=None, vitorias=0, buffs={}, aliado=None, pontos_status=0)
         fortes = {
             "Guerreiro": ("forca", "constituicao"), "Arqueiro": ("destreza", "agilidade"),
             "Mago": ("inteligencia",), "Artífice": ("inteligencia", "carisma"),
@@ -59,14 +60,26 @@ class Personagem:
         while self.p["exp"] >= 100*self.p["nivel"]:
             self.p["exp"] -= 100*self.p["nivel"]
             self.p["nivel"] += 1
-            for a in ATRIBUTOS:
-                self.p["atributos"][a] += 1
+            self.p["pontos_status"] = self.p.get("pontos_status", 0) + 4
             self.descansar()
 
+    def distribuir(self, distribuicao):
+        if any(a not in ATRIBUTOS or type(v) is not int or v < 0
+               for a, v in distribuicao.items()):
+            raise ValueError("Distribuição inválida.")
+        total = sum(distribuicao.values())
+        if total > self.p.get("pontos_status", 0):
+            raise ValueError("Pontos insuficientes.")
+        for atributo, pontos in distribuicao.items():
+            self.p["atributos"][atributo] += pontos
+        self.p["pontos_status"] = self.p.get("pontos_status", 0) - total
+        self.ajustar()
+
     def tempo(self):
-        return max(2, 20 - self.atributo("agilidade")//2)
+        return duracao(self.atributo("agilidade"))
 
     def inimigo(self):
         n = self.p["nivel"]
         return {"nome": self.rng.choice(["Slime", "Criatura da névoa", "Sentinela"]),
-                "hp": 28+9*n, "dano": 4+2*n, "tempo": 15}
+                "hp": 28+9*n, "dano": 4+2*n,
+                "agilidade": self.rng.randint(8, 12) + n}

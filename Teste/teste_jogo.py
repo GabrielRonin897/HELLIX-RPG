@@ -64,3 +64,40 @@ class TesteSave(unittest.TestCase):
             jogo.salvar(caminho)
             recuperado = Jogo.carregar(caminho)
             self.assertEqual(jogo.p, recuperado.p)
+
+class TesteIniciativaStatus(unittest.TestCase):
+    def test_tempos_independentes(self):
+        from sistemas.iniciativa import Iniciativa, duracao
+        fila = Iniciativa(["jogador", "inimigo", "aliado"])
+        self.assertEqual(fila.proximo(), "jogador")
+        fila.agendar("jogador", duracao(20))
+        self.assertEqual(fila.proximo(), "aliado")
+        fila.agendar("aliado", duracao(30))
+        self.assertEqual(fila.proximo(), "inimigo")
+        fila.agendar("inimigo", duracao(10))
+        self.assertEqual(fila.proximo(), "aliado")
+        self.assertEqual(fila.agora, 5)
+        self.assertEqual(fila.proximo(), "jogador")
+        self.assertEqual(fila.agora, 10)
+
+    def test_pontos_por_nivel(self):
+        jogo = Jogo("Arthur", "Guerreiro")
+        antes = jogo.p["atributos"].copy()
+        jogo.ganhar_exp(300)
+        self.assertEqual(jogo.p["nivel"], 3)
+        self.assertEqual(jogo.p["pontos_status"], 8)
+        self.assertEqual(jogo.p["atributos"], antes)
+        jogo.distribuir({"agilidade": 6, "forca": 2})
+        self.assertEqual(jogo.p["pontos_status"], 0)
+        self.assertEqual(jogo.p["atributos"]["agilidade"], antes["agilidade"] + 6)
+        with self.assertRaises(ValueError):
+            jogo.distribuir({"forca": 1})
+
+    def test_distribuicao_atomica(self):
+        jogo = Jogo("Arthur", "Mago")
+        jogo.ganhar_exp(100)
+        antes = jogo.p["atributos"].copy()
+        with self.assertRaises(ValueError):
+            jogo.distribuir({"forca": 1, "inexistente": 1})
+        self.assertEqual(jogo.p["atributos"], antes)
+        self.assertEqual(jogo.p["pontos_status"], 4)

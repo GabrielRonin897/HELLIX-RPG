@@ -2,7 +2,7 @@ from habilidades.habilidade import CLASSES, POSTURAS
 from personagens.atributos import ATRIBUTOS
 from sistemas.jogo import Jogo
 from sistemas.menu import escolher
-from sistemas.exploracao import combate, inventario, biblioteca
+from sistemas.exploracao import combate, inventario, biblioteca, distribuir_status
 from save.save import MANUAL, AUTOMATICO, disponiveis
 
 def principal():
@@ -28,10 +28,14 @@ def principal():
         print(f"HP {p['hp']} | MP {p['mp']} | VG {p['vg']}")
         opcoes = ["Explorar", "Inventário", "Ler livro", "Postura", "Status",
                   "Descansar", "Salvar", "Sair"]
+        if p.get("pontos_status", 0):
+            opcoes.insert(0, "Distribuir status")
         if p["classe"] in ("Artífice", "Domador"):
             opcoes.append("Escolher aliado")
         op = escolher(opcoes, "Acampamento")
-        if op == "Explorar":
+        if op == "Distribuir status":
+            distribuir_status(jogo)
+        elif op == "Explorar":
             combate(jogo)
         elif op == "Inventário":
             inventario(jogo)
@@ -47,6 +51,7 @@ def principal():
             tipos = ["Autômato", "Torreta"] if p["classe"] == "Artífice" else ["Animal"]
             p["aliado"] = escolher(tipos, "Aliados")
         elif op == "Status":
+            print("Pontos disponíveis:", p.get("pontos_status", 0))
             print("Atributos:", {a: jogo.atributo(a) for a in ATRIBUTOS})
             print("Ações:", jogo.acoes(), "| Desbloqueios:", p["desbloqueios"], "| Postura:", p["postura"])
         elif op == "Descansar":

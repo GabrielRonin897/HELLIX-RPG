@@ -12,5 +12,6 @@ class Jogo(Personagem, Inventario, Estudos, Combate):
     def carregar(cls, caminho):
         dados = carregar(caminho)
         jogo = cls(dados["nome"], dados["classe"])
+        dados.setdefault("pontos_status", 0)
         jogo.p = dados
         return jogo
