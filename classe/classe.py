@@ -1,2 +1,3 @@
-form
-warrior = 
+warrior = {
+    "nome": "Guerreiro",
+}
