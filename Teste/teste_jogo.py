@@ -1,6 +1,10 @@
 import random
 import unittest
-from jogo import Jogo, CLASSES, ITENS, SLOTS, LIVROS, MAGIAS
+from sistemas.jogo import Jogo
+from habilidades.habilidade import CLASSES
+from inventario.item import ITENS, SLOTS
+from habilidades.livros import LIVROS
+from habilidades.magia import MAGIAS
 
 class TesteJogo(unittest.TestCase):
     def test_classes(self):
@@ -48,3 +52,15 @@ class TesteJogo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TesteSave(unittest.TestCase):
+    def test_gravar_carregar(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "partida.json"
+            jogo = Jogo("Arthur", "Mago")
+            jogo.ler("Grimório de fogo")
+            jogo.salvar(caminho)
+            recuperado = Jogo.carregar(caminho)
+            self.assertEqual(jogo.p, recuperado.p)
